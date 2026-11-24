@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anitala by AgriCOOPh</title>
+<meta name="description" content="Anitala is the membership database system for agricultural cooperatives, developed by AgriCOOPh.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: field-row bands — a green hero, then alternating plain/tinted bands, each with a 1120px inner wrapper */
+:root {
+  --bg: #f6f8f5;
+  --surface: #ffffff;
+  --tint: #e9f1ea;
+  --fg: #14231b;
+  --muted: #55665c;
+  --line: #d3ded5;
+  --field: #0f5132;       /* deep rice-paddy green */
+  --field-fg: #eef7f0;
+  --accent: #0e9f6e;      /* emerald, matches the app */
+  --straw: #c99a2e;       /* harvest straw */
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1511; --surface: #142019; --tint: #101b15; --fg: #e4eee7; --muted: #9db0a4;
+    --line: #26372d; --field: #0a3a24; --field-fg: #e4f3e8; --accent: #34d399; --straw: #e0b851;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1511; --surface: #142019; --tint: #101b15; --fg: #e4eee7; --muted: #9db0a4;
+  --line: #26372d; --field: #0a3a24; --field-fg: #e4f3e8; --accent: #34d399; --straw: #e0b851;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 700; letter-spacing: -0.02em; }
+h3 { font-size: 1.125rem; font-weight: 700; }
+p { margin: 0; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--straw); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.band { padding-block: clamp(3.5rem, 8vw, 6rem); }
+.band.tinted { background: var(--tint); border-block: 1px solid var(--line); }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.lede { color: var(--muted); max-width: 62ch; font-size: 1.0625rem; }
+.section-head { display: grid; gap: 0.75rem; margin-bottom: 2.5rem; }
+
+/* Nav */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--field); }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--field); color: var(--field-fg); border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.875rem; }
+.brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; letter-spacing: -0.01em; }
+.brand svg { flex: none; }
+.nav ul { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+.nav ul a { text-decoration: none; opacity: 0.82; }
+.nav ul a:hover { opacity: 1; }
+@media (max-width: 760px) { .nav ul { display: none; } }
+
+/* Hero */
+.hero { background: var(--field); color: var(--field-fg); position: relative; overflow: hidden; }
+.hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3rem; align-items: center; padding-block: clamp(3rem, 7vw, 5.5rem); position: relative; }
+.hero .rows { position: absolute; inset: 0; pointer-events: none; opacity: 0.16;
+  background: repeating-linear-gradient(-8deg, transparent 0 34px, var(--straw) 34px 35px); mask-image: linear-gradient(90deg, transparent 30%, #000 100%); -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 100%); }
+.hero h1 { font-size: clamp(2.5rem, 6.5vw, 4.5rem); font-weight: 800; letter-spacing: -0.035em; }
+.hero h1 em { font-style: normal; color: var(--straw); }
+.hero .lede { color: var(--field-fg); opacity: 0.85; margin-top: 1.25rem; }
+.domain { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.8125rem; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.16); padding: 0.35rem 0.75rem; border-radius: 999px; margin-bottom: 1.5rem; }
+.domain i { width: 8px; height: 8px; border-radius: 50%; background: var(--straw); display: inline-block; }
+.ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-radius: 10px; font-weight: 600; text-decoration: none; font-size: 0.95rem; }
+.btn.primary { background: var(--straw); color: #1d1606; }
+.btn.ghost { border: 1px solid rgb(255 255 255 / 0.3); color: var(--field-fg); }
+.btn:hover { filter: brightness(1.06); }
+.meaning { margin-top: 2.25rem; display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 0.875rem; opacity: 0.85; }
+.meaning b { font-family: var(--font-display); font-size: 1.125rem; color: var(--straw); margin-right: 0.35rem; }
+
+/* Product preview */
+.preview { background: var(--surface); color: var(--fg); border-radius: 16px; padding: 1.25rem; box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.45); min-width: 0; }
+.preview-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem; }
+.sample { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--straw); border: 1px solid var(--straw); border-radius: 4px; padding: 0.1rem 0.4rem; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.stat { background: var(--tint); border-radius: 10px; padding: 0.75rem; }
+.stat span { display: block; font-size: 0.72rem; color: var(--muted); }
+.stat strong { font-family: var(--font-display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.bars { margin-top: 1rem; display: grid; gap: 0.5rem; font-size: 0.8rem; }
+.bar { display: grid; grid-template-columns: 7.5rem 1fr 2.5rem; align-items: center; gap: 0.6rem; }
+.bar .track { height: 8px; border-radius: 4px; background: var(--tint); overflow: hidden; }
+.bar .fill { height: 100%; background: var(--accent); border-radius: 4px; }
+.bar em { font-style: normal; font-family: var(--font-mono); font-size: 0.75rem; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.preview-foot { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.chip.ok { border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } }
+
+/* Features */
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.feature { background: var(--bg); padding: 1.75rem; display: grid; gap: 0.6rem; align-content: start; min-width: 0; }
+.feature .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--tint); color: var(--accent); }
+.feature p { color: var(--muted); font-size: 0.95rem; }
+@media (max-width: 900px) { .features { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .features { grid-template-columns: 1fr; } }
+
+/* Steps */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; list-style: none; padding: 0; margin: 0; counter-reset: s; }
+.steps li { counter-increment: s; border-top: 3px solid var(--accent); padding-top: 1rem; display: grid; gap: 0.4rem; align-content: start; }
+.steps li::before { content: "Step " counter(s); font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+.steps p { color: var(--muted); font-size: 0.925rem; }
+@media (max-width: 860px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .steps { grid-template-columns: 1fr; } }
+
+/* Developer */
+.dev { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+.dev > * { min-width: 0; }
+.dev .lede + .lede { margin-top: 1rem; }
+.facts { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.facts div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--line); font-size: 0.925rem; }
+.facts div:last-child { border-bottom: 0; }
+.facts dt { color: var(--muted); font-size: 0.8125rem; }
+.facts dd { margin: 0; font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 860px) { .dev { grid-template-columns: 1fr; gap: 2rem; } }
+@media (max-width: 480px) { .facts div { grid-template-columns: 1fr; gap: 0.15rem; } }
+
+/* Org chart */
+.org-scroll { overflow-x: auto; padding-bottom: 0.5rem; }
+.org { min-width: 900px; display: grid; justify-items: center; }
+.node { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem 1rem; text-align: center; width: 210px; }
+.node .role { font-family: var(--font-display); font-weight: 700; font-size: 0.975rem; line-height: 1.25; }
+.node .who { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+.node.top { background: var(--field); color: var(--field-fg); border-color: var(--field); }
+.node.top .who { color: var(--field-fg); opacity: 0.75; }
+.node.product { border: 2px solid var(--accent); }
+.vline { width: 2px; height: 24px; background: var(--line); }
+.branch { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; position: relative; }
+.branch::before { content: ""; position: absolute; top: 0; left: 12.5%; right: 12.5%; height: 2px; background: var(--line); }
+.col { display: grid; justify-items: center; align-content: start; }
+.subs { display: grid; gap: 0.5rem; justify-items: center; }
+.sub { font-size: 0.8125rem; padding: 0.45rem 0.75rem; border-radius: 8px; background: var(--tint); width: 190px; text-align: center; }
+.sub small { display: block; color: var(--muted); font-size: 0.72rem; }
+.org-note { margin-top: 1.5rem; font-size: 0.85rem; color: var(--muted); display: flex; gap: 0.5rem; align-items: baseline; }
+.org-note::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--accent); border-radius: 3px; flex: none; transform: translateY(1px); }
+
+/* Access roles */
+.roles { margin-top: 3.5rem; }
+.roles h3 { margin-bottom: 1rem; }
+.role-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); }
+th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.y { color: var(--accent); font-weight: 600; }
+.n { color: var(--muted); }
+
+/* Contact & footer */
+.contact { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; background: var(--field); color: var(--field-fg); border-radius: 18px; padding: clamp(1.75rem, 4vw, 2.75rem); }
+.contact p { opacity: 0.85; margin-top: 0.5rem; max-width: 52ch; }
+footer { padding-block: 2rem; color: var(--muted); font-size: 0.85rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 L16.6 10.2 L25 10.2 L18.2 15.2 L20.8 23.4 L14 18.4 L7.2 23.4 L9.8 15.2 L3 10.2 L11.4 10.2 Z" fill="#c99a2e"/><path d="M14 26 V14" stroke="#eef7f0" stroke-width="2" stroke-linecap="round"/></svg>
+      Anitala
+    </a>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#developer">Developer</a></li>
+      <li><a href="#organization">Organization</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="rows" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <span class="domain"><i></i>anitala.agricooph.org</span>
+      <h1>Every member, every report, <em>one record.</em></h1>
+      <p class="lede">Anitala is the membership database system for agricultural cooperatives. It keeps member profiles, CAPAR and CAIS submissions, and attendance in one place, so federations and cooperative officers can track performance and decide with current data.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#features">See what it does</a>
+        <a class="btn ghost" href="#developer">Meet the developer</a>
+      </div>
+      <div class="meaning">
+        <span><b>ani</b>harvest</span>
+        <span><b>tala</b>record, star</span>
+      </div>
+    </div>
+
+    <div class="preview" aria-label="Example dashboard">
+      <div class="preview-top"><span>Federation dashboard</span><span class="sample">Sample data</span></div>
+      <div class="stats">
+        <div class="stat"><span>Cooperatives</span><strong>24</strong></div>
+        <div class="stat"><span>Active members</span><strong>1,862</strong></div>
+        <div class="stat"><span>Reports filed</span><strong>41</strong></div>
+      </div>
+      <div class="bars">
+        <div class="bar"><span>Rice growers</span><div class="track"><div class="fill" style="width:86%"></div></div><em>86%</em></div>
+        <div class="bar"><span>Coconut farmers</span><div class="track"><div class="fill" style="width:72%"></div></div><em>72%</em></div>
+        <div class="bar"><span>Fisherfolk</span><div class="track"><div class="fill" style="width:64%"></div></div><em>64%</em></div>
+        <div class="bar"><span>Vegetable growers</span><div class="track"><div class="fill" style="width:51%"></div></div><em>51%</em></div>
+      </div>
+      <div class="preview-foot">
+        <span class="chip ok">CAPAR submitted</span>
+        <span class="chip ok">CAIS submitted</span>
+        <span class="chip">Activity: Training on post-harvest</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Features</span>
+        <h2>Built around how cooperatives report</h2>
+        <p class="lede">Anitala follows the records a cooperative already keeps and the reports it already files, so encoding fits work people already do.</p>
+      </div>
+      <div class="features">
+        <article class="feature">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/></svg></div>
+          <h3>Member registry</h3>
+          <p>Profiles with birthdate, gender, contact and active or inactive status, linked to each member's cooperative.</p>
+        </article>
+        <article class="feature">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></div>
+          <h3>Cooperative profiles</h3>
+          <p>Name, location, type and date joined for every member cooperative in the federation.</p>
+        </article>
+        <article class="feature">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></div>
+          <h3>CAPAR and CAIS tracking</h3>
+          <p>Log each submission with its date and status, and attach the filed document for reference.</p>
+        </article>
+        <article class="feature">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2 2 4-4"/></svg></div>
+          <h3>Activities and attendance</h3>
+          <p>Record trainings and assemblies, then mark which members attended each one.</p>
+        </article>
+        <article class="feature">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+          <h3>Performance dashboard</h3>
+          <p>Membership counts, report compliance and activity participation, summarized per cooperative.</p>
+        </article>
+        <article class="feature">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <h3>Role-based access</h3>
+          <p>Four access levels keep each cooperative's data visible only to the people who handle it.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band tinted" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2>From sign-up to decision</h2>
+      </div>
+      <ol class="steps">
+        <li><h3>Register the cooperative</h3><p>A federation admin adds the cooperative and assigns its admin and encoders.</p></li>
+        <li><h3>Encode members</h3><p>Data encoders enter member profiles and keep their status current.</p></li>
+        <li><h3>Submit reports</h3><p>Cooperatives log CAPAR and CAIS filings and upload supporting documents.</p></li>
+        <li><h3>Monitor and decide</h3><p>Leaders review the dashboard to spot gaps and plan support.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="developer">
+    <div class="wrap dev">
+      <div>
+        <div class="section-head" style="margin-bottom:1.25rem">
+          <span class="eyebrow">Developer</span>
+          <h2>Built and maintained by AgriCOOPh</h2>
+        </div>
+        <p class="lede">AgriCOOPh develops Anitala to give agricultural cooperatives a shared, reliable record of their members and compliance. The system started as the AgriCOOPh Membership Database System and is hosted under the AgriCOOPh domain.</p>
+        <p class="lede">The AgriCOOPh information systems team designs, builds and supports the platform, working with cooperative officers to shape new features.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Developer</dt><dd>AgriCOOPh</dd></div>
+        <div><dt>Product</dt><dd>Anitala, Membership Database System</dd></div>
+        <div><dt>Website</dt><dd><a href="https://agricooph.org">agricooph.org</a></dd></div>
+        <div><dt>Product site</dt><dd>anitala.agricooph.org</dd></div>
+        <div><dt>Built with</dt><dd>React, TypeScript, Express, SQLite</dd></div>
+        <div><dt>Users</dt><dd>Federation staff, cooperative officers, data encoders</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band tinted" id="organization">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Organization</span>
+        <h2>Who stands behind Anitala</h2>
+        <p class="lede">AgriCOOPh is governed by its members through the General Assembly. The Anitala product team sits within Information Systems.</p>
+      </div>
+
+      <div class="org-scroll" role="figure" aria-label="AgriCOOPh organizational structure">
+        <div class="org">
+          <div class="node top"><div class="role">General Assembly</div><div class="who">Member cooperatives</div></div>
+          <div class="vline"></div>
+          <div class="node top"><div class="role">Board of Directors</div><div class="who">Chairperson · Vice Chair · Directors</div></div>
+          <div class="vline"></div>
+          <div class="node"><div class="role">Executive Director</div><div class="who">Name to be added</div></div>
+          <div class="vline"></div>
+          <div class="branch">
+            <div class="col">
+              <div class="vline"></div>
+              <div class="node"><div class="role">Cooperative Development</div><div class="who">Program Manager</div></div>
+              <div class="vline"></div>
+              <div class="subs">
+                <div class="sub">Field coordinators<small>Region-based support</small></div>
+                <div class="sub">Training and education</div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="vline"></div>
+              <div class="node product"><div class="role">Information Systems</div><div class="who">Anitala product team</div></div>
+              <div class="vline"></div>
+              <div class="subs">
+                <div class="sub">Project lead<small>Roadmap and releases</small></div>
+                <div class="sub">Software developers<small>Web app and API</small></div>
+                <div class="sub">Data and QA<small>Data quality, testing</small></div>
+                <div class="sub">User support<small>Onboarding, help desk</small></div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="vline"></div>
+              <div class="node"><div class="role">Membership and Partnerships</div><div class="who">Manager</div></div>
+              <div class="vline"></div>
+              <div class="subs">
+                <div class="sub">Membership services</div>
+                <div class="sub">Partner relations</div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="vline"></div>
+              <div class="node"><div class="role">Finance and Administration</div><div class="who">Manager</div></div>
+              <div class="vline"></div>
+              <div class="subs">
+                <div class="sub">Accounting</div>
+                <div class="sub">Human resources</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="org-note">Outlined in green: the unit that develops and supports Anitala.</p>
+
+      <div class="roles">
+        <h3>Access levels inside Anitala</h3>
+        <div class="role-table">
+          <table>
+            <thead><tr><th>Role</th><th>Scope</th><th>Encode data</th><th>Manage users</th><th>View dashboard</th></tr></thead>
+            <tbody>
+              <tr><td>Super Admin</td><td>All cooperatives</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+              <tr><td>Cooperative Admin</td><td>Own cooperative</td><td class="y">Yes</td><td class="y">Own staff</td><td class="y">Yes</td></tr>
+              <tr><td>Data Encoder</td><td>Own cooperative</td><td class="y">Yes</td><td class="n">No</td><td class="y">Yes</td></tr>
+              <tr><td>Viewer</td><td>Assigned scope</td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="contact">
+    <div class="wrap">
+      <div class="contact">
+        <div>
+          <h2>Bring your cooperative onto Anitala</h2>
+          <p>Contact the AgriCOOPh team to set up your cooperative's account and train your encoders.</p>
+        </div>
+        <a class="btn primary" href="https://agricooph.org">Visit agricooph.org</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 AgriCOOPh. Anitala is developed by AgriCOOPh.</span>
+    <span>anitala.agricooph.org</span>
+  </div>
+</footer>
+</body>
+</html>
